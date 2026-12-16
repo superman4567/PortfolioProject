@@ -18,16 +18,16 @@ public class TransitionManager : MonoBehaviour
     {
         ReturnButton.OnReturnToModeSelect += OnReturnToModeSelect_Callback;
         ModeSelectController.OnModeSelected += HandleModeChange;
-        UXUIProjectInstructior.OnProjectButtonClicked += HandleModeChange;
-        UXUIProjectInstructior.OnBackToUXUIprojectOverviewClicked += HandleModeChange;
+        UXUIProjectInstructor.OnProjectButtonClicked += HandleModeChange;
+        UXUIProjectInstructor.OnBackToUXUIProjectOverviewClicked += HandleModeChange;
     }
 
     private void OnDisable()
     {
         ReturnButton.OnReturnToModeSelect -= OnReturnToModeSelect_Callback;
         ModeSelectController.OnModeSelected -= HandleModeChange;
-        UXUIProjectInstructior.OnProjectButtonClicked -= HandleModeChange;
-        UXUIProjectInstructior.OnBackToUXUIprojectOverviewClicked -= HandleModeChange;
+        UXUIProjectInstructor.OnProjectButtonClicked -= HandleModeChange;
+        UXUIProjectInstructor.OnBackToUXUIProjectOverviewClicked -= HandleModeChange;
     }
 
     private void Start()

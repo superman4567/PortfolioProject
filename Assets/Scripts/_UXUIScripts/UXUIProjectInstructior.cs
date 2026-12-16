@@ -2,26 +2,28 @@ using System;
 using System.Collections;
 using UnityEngine;
 
-public class UXUIProjectInstructior : MonoBehaviour
+public class UXUIProjectInstructor : MonoBehaviour
 {
+    [Header("Canvas Groups")]
     [SerializeField] private CanvasGroup projectContainerCanvasGroup;
     [SerializeField] private CanvasGroup projectOverviewCanvasGroup;
 
-    public static event Action<bool> OnProjectButtonClicked;
-    public static event Action<bool> OnBackToUXUIprojectOverviewClicked;
+    [Header("Settings")]
+    [SerializeField] private float transitionDelay = 0.75f;
 
-    private readonly float transitionDelay = 0.75f;
+    public static event Action<bool> OnProjectButtonClicked;
+    public static event Action<bool> OnBackToUXUIProjectOverviewClicked;
 
     private void OnEnable()
     {
-        UXUIProjectButton.OnProjectButtonClicked += OnProjectButtonClick;
-        ReturnButton.OnReturnToUXUIOverview += OnBackButtonClick;
+        UXUIProjectButton.OnProjectButtonClicked += HandleProjectSelected;
+        ReturnButton.OnReturnToUXUIOverview += HandleBackToOverviewClicked;
     }
 
     private void OnDisable()
     {
-        UXUIProjectButton.OnProjectButtonClicked += OnProjectButtonClick;
-        ReturnButton.OnReturnToUXUIOverview -= OnBackButtonClick;
+        UXUIProjectButton.OnProjectButtonClicked -= HandleProjectSelected;
+        ReturnButton.OnReturnToUXUIOverview -= HandleBackToOverviewClicked;
     }
 
     private void Start()
@@ -29,41 +31,37 @@ public class UXUIProjectInstructior : MonoBehaviour
         StartCoroutine(ShowProjectOverview());
     }
 
-    public void OnProjectButtonClick(EnumUXUIProjects a)
+    private void HandleProjectSelected(EnumUXUIProjects e)
     {
         OnProjectButtonClicked?.Invoke(true);
-        StartCoroutine(ShowProjectContainer());
+        StartCoroutine(ShowProjectDetails());
     }
 
-    public void OnBackButtonClick()
+    private void HandleBackToOverviewClicked()
     {
-        OnBackToUXUIprojectOverviewClicked?.Invoke(true);
+        OnBackToUXUIProjectOverviewClicked?.Invoke(true);
         StartCoroutine(ShowProjectOverview());
     }
 
-    public IEnumerator ShowProjectOverview()
-    {
-        yield return new WaitForSeconds(transitionDelay); // Optional delay for smoother transition
-
-        projectOverviewCanvasGroup.alpha = 1f;
-        projectOverviewCanvasGroup.interactable = true;
-        projectOverviewCanvasGroup.blocksRaycasts = true;
-
-        projectContainerCanvasGroup.alpha = 0f;
-        projectContainerCanvasGroup.interactable = false;
-        projectContainerCanvasGroup.blocksRaycasts = false;
-    }
-
-    public IEnumerator ShowProjectContainer()
+    private IEnumerator ShowProjectOverview()
     {
         yield return new WaitForSeconds(transitionDelay);
+        ToggleCanvasGroup(projectOverviewCanvasGroup, true);
+        ToggleCanvasGroup(projectContainerCanvasGroup, false);
+    }
 
-        projectOverviewCanvasGroup.alpha = 0f;
-        projectOverviewCanvasGroup.interactable = false;
-        projectOverviewCanvasGroup.blocksRaycasts = false;
+    private IEnumerator ShowProjectDetails()
+    {
+        yield return new WaitForSeconds(transitionDelay);
+        ToggleCanvasGroup(projectOverviewCanvasGroup, false);
+        ToggleCanvasGroup(projectContainerCanvasGroup, true);
+    }
 
-        projectContainerCanvasGroup.alpha = 1f;
-        projectContainerCanvasGroup.interactable = true;
-        projectContainerCanvasGroup.blocksRaycasts = true;
+    private void ToggleCanvasGroup(CanvasGroup group, bool active)
+    {
+        if (group == null) return;
+        group.alpha = active ? 1f : 0f;
+        group.interactable = active;
+        group.blocksRaycasts = active;
     }
 }

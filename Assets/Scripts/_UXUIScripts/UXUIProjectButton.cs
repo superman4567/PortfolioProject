@@ -9,19 +9,17 @@ public class UXUIProjectButton : MonoBehaviour, IPointerEnterHandler, IPointerEx
 {
     [SerializeField] private UXUIProjectSO projectSO;
 
-    [Space]
     [Header("Button Components")]
     [SerializeField] private Button button;
     [SerializeField] private TextMeshProUGUI buttonText;
     [SerializeField] private Image buttonImage;
 
-    [Space]
     [Header("Hover Effects")]
     [SerializeField] private float hoverScale = 1.05f;
     [SerializeField] private float tweenDuration = 0.2f;
-    [SerializeField] private Color normalColor = new Color(0xBA / 255f, 0xBA / 255f, 0xBA / 255f);
     [SerializeField] private Color hoverColor = Color.white;
-
+    [SerializeField] private Color idleColor;
+    
     private Vector3 originalScale;
     private Tween scaleTween;
     private Tween colorTween;
@@ -44,35 +42,37 @@ public class UXUIProjectButton : MonoBehaviour, IPointerEnterHandler, IPointerEx
 
     public void OnPointerEnter(PointerEventData eventData)
     {
-        // scale up
-        scaleTween?.Kill();
-        scaleTween = transform
-            .DOScale(originalScale * hoverScale, tweenDuration)
-            .SetEase(Ease.OutBack);
-
-        // color to white
-        colorTween?.Kill();
-        colorTween = buttonImage
-            .DOColor(hoverColor, tweenDuration)
-            .SetEase(Ease.OutQuad);
-
-        ChangeDisplayedProject();
+        AnimateScale(originalScale * hoverScale);
+        AnimateColor(hoverColor);
+        NotifyProjectHovered();
     }
 
     public void OnPointerExit(PointerEventData eventData)
     {
-        // scale back
-        scaleTween?.Kill();
-        scaleTween = transform
-            .DOScale(originalScale, tweenDuration)
-            .SetEase(Ease.OutBack);
-
-        colorTween = buttonImage
-            .DOColor(normalColor, tweenDuration)
-            .SetEase(Ease.OutQuad);
+        AnimateScale(originalScale);
+        AnimateColor(idleColor);
     }
 
-    private void ChangeDisplayedProject()
+    private void AnimateScale(Vector3 targetScale)
+    {
+        scaleTween?.Kill();
+        scaleTween = transform.DOScale(targetScale, tweenDuration)
+                              .SetEase(Ease.OutBack);
+    }
+
+    private void AnimateColor(Color targetColor)
+    {
+        colorTween?.Kill();
+        colorTween = buttonImage.DOColor(targetColor, tweenDuration)
+                                .SetEase(Ease.OutQuad);
+    }
+
+    private void NotifyProjectClicked()
+    {
+        OnProjectButtonClicked?.Invoke(projectSO.projectType);
+    }
+
+    private void NotifyProjectHovered()
     {
         OnProjectButtonHovered?.Invoke(projectSO.projectType);
     }

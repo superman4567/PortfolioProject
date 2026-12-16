@@ -6,7 +6,6 @@ using UnityEngine.UI;
 public class UXUIProjectShowCaser : MonoBehaviour
 {
     [SerializeField] private UXUIProjectSO[] projectConfigs;
-
     [SerializeField] private TextMeshProUGUI projectName;
     [SerializeField] private TextMeshProUGUI projectSubtext;
     [SerializeField] private Image bannerImage;

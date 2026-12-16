@@ -18,7 +18,7 @@ public class CameraManager : MonoBehaviour
     [Header("Transition")]
     [SerializeField] private float transitionDuration = 1f;
 
-    private Transform activeCamTransform => gamingCamera.transform;
+    private Transform ActiveCamTransform => gamingCamera.transform;
 
     private const float priorityDelay = 0.25f;
 
@@ -78,7 +78,7 @@ public class CameraManager : MonoBehaviour
 
     private void MoveGamingCamera(Transform from, Transform to)
     {
-        Transform cam = activeCamTransform;
+        Transform cam = ActiveCamTransform;
         cam.SetPositionAndRotation(from.position, from.rotation);
 
         cam.DOMove(to.position, transitionDuration).SetEase(Ease.InOutSine);

@@ -5,11 +5,12 @@ using UnityEngine.UI;
 
 public class UXUIProjectHandler : LocalizedMonoBehaviour
 {
-    [SerializeField] private UXUIProjectSO[] uXUIProjectSO;
-    [SerializeField] private GameObject[] uXUIGalleries;
+    [Header("Project Data")]
+    [SerializeField] private UXUIProjectSO[] uxuiProjectSOs;
+    [SerializeField] private GameObject[] uxuiGalleries;
+    [SerializeField] private EnumUXUIProjects defaultProject = EnumUXUIProjects.Braverz;
 
-    [Space]
-
+    [Header("UI References")]
     [SerializeField] private Image projectImage;
     [SerializeField] private TextMeshProUGUI projectName;
     [SerializeField] private TextMeshProUGUI projectSubtext;
@@ -21,7 +22,7 @@ public class UXUIProjectHandler : LocalizedMonoBehaviour
 
     private void Awake()
     {
-        SetProjectByEnum(EnumUXUIProjects.Braverz); // Default initialization
+        SetProjectByEnum(defaultProject); // Configurable default
     }
 
     private void OnEnable()
@@ -38,37 +39,40 @@ public class UXUIProjectHandler : LocalizedMonoBehaviour
     {
         int index = (int)projectEnum;
 
-        if (index < 0 || index >= uXUIProjectSO.Length || index >= uXUIGalleries.Length)
+        if (!IsValidIndex(index))
         {
-            Debug.LogWarning($"Invalid project enum index: {index}", this);
+            Debug.LogWarning($"[UXUIProjectHandler] Invalid project index: {index}", this);
             return;
         }
 
-        // Initialize project data
-        Initialize(uXUIProjectSO[index]);
+        // Update project data
+        Initialize(uxuiProjectSOs[index]);
 
-        // Disable all galleries
-        foreach (var gallery in uXUIGalleries)
+        // Toggle gallery visibility
+        for (int i = 0; i < uxuiGalleries.Length; i++)
         {
-            if (gallery != null) gallery.SetActive(false);
-        }
-
-        // Enable the selected gallery
-        if (uXUIGalleries[index] != null)
-        {
-            uXUIGalleries[index].SetActive(true);
+            if (uxuiGalleries[i] != null)
+                uxuiGalleries[i].SetActive(i == index);
         }
     }
 
-    public void Initialize(UXUIProjectSO data)
+    private void Initialize(UXUIProjectSO data)
     {
-        projectImage.sprite = data.projectBanner;
-        projectName.text = data.projectName;
-        projectSubtext.text = data.projectSubtext;
-        projectRole.text = data.projectRole;
-        projectDate.text = data.projectDate;
-        projectTools.text = data.projectTools;
-        projectDescription.StringReference = data.projectDescription;
-        projectRetrospective.StringReference = data.projectRetrospective;
+        if (projectImage != null) projectImage.sprite = data.projectBanner;
+        if (projectName != null) projectName.text = data.projectName;
+        if (projectSubtext != null) projectSubtext.text = data.projectSubtext;
+        if (projectRole != null) projectRole.text = data.projectRole;
+        if (projectDate != null) projectDate.text = data.projectDate;
+        if (projectTools != null) projectTools.text = data.projectTools;
+
+        if (projectDescription != null) projectDescription.StringReference = data.projectDescription;
+        if (projectRetrospective != null) projectRetrospective.StringReference = data.projectRetrospective;
+    }
+
+    private bool IsValidIndex(int index)
+    {
+        return index >= 0 &&
+               index < uxuiProjectSOs.Length &&
+               index < uxuiGalleries.Length;
     }
 }

@@ -9,10 +9,13 @@ public class ModeSelectController : MonoBehaviour
     [Header("References")]
     [SerializeField] private GameObject plateau;
 
-    [Header("Confirm Button")]
+    [Header("Confirm & Locked Buttons")]
     [SerializeField] private Button confirmButton;
     [SerializeField] private Image confirmButtonBackground;
     [SerializeField] private TextMeshProUGUI confirmText;
+    [SerializeField] private Button lockedButton;
+    [SerializeField] private Image lockedButtonBackground;
+    [SerializeField] private TextMeshProUGUI lockedText;
 
     [Header("Rotate Button")]
     [SerializeField] private Button rotateButton;
@@ -23,7 +26,7 @@ public class ModeSelectController : MonoBehaviour
     [SerializeField] private Material targetMaterial;
     [SerializeField] private Material floorMaterial;
 
-    [Header("Confirm Button")]
+    [Header("UI Canvas Group")]
     [SerializeField] private CanvasGroup buttonsCanvasGroup;
 
     [Header("Characters")]
@@ -51,6 +54,7 @@ public class ModeSelectController : MonoBehaviour
         plateuRotator = GetComponent<PlateuRotator>();
         confirmButton.onClick.AddListener(OnConfirmButton_CallBack);
         rotateButton.onClick.AddListener(ToggleMode);
+        lockedButton.interactable = false;
     }
 
     private void OnEnable()
@@ -69,10 +73,14 @@ public class ModeSelectController : MonoBehaviour
         ApplyCharacterDissolve();
         UpdateTexts();
         UpdateButtonVisuals();
+        UpdateConfirmLockState();
     }
 
     private void OnConfirmButton_CallBack()
     {
+        if (isCorporate)
+            return;
+
         OnModeSelected?.Invoke(isCorporate);
         buttonsCanvasGroup.DOFade(0f, 0.25f);
     }
@@ -92,7 +100,14 @@ public class ModeSelectController : MonoBehaviour
         ApplyCharacterDissolve();
         UpdateTexts();
         UpdateButtonVisuals();
+        UpdateConfirmLockState();
         plateuRotator.BoostRotationSpeed();
+    }
+
+    private void UpdateConfirmLockState()
+    {
+        confirmButton.gameObject.SetActive(!isCorporate);
+        lockedButton.gameObject.SetActive(isCorporate);
     }
 
     private void RotatePlateau()
@@ -149,7 +164,10 @@ public class ModeSelectController : MonoBehaviour
 
         rotateText.color = textColor;
         confirmText.color = textColor;
+        lockedText.color = textColor;
+
         rotateButtonBackground.color = backgroundColor;
         confirmButtonBackground.color = backgroundColor;
+        lockedButtonBackground.color = backgroundColor;
     }
 }

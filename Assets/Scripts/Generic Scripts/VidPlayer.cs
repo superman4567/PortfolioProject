@@ -3,8 +3,8 @@ using UnityEngine.Video;
 
 public class VidPlayer : MonoBehaviour
 {
-    [SerializeField] string videoFileName;
-    [SerializeField] VideoPlayer videoPlayer;
+    [SerializeField] private string videoFileName;
+    [SerializeField] private VideoPlayer videoPlayer;
 
     private void Start()
     {
